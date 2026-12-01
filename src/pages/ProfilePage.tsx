@@ -1,0 +1,17 @@
+import { useState } from 'react'
+import { Award, BookOpen, LogOut, RotateCcw, ShieldCheck, UserRound, Zap } from 'lucide-react'
+import { skills } from '../data/skills'
+import { getLevel, getLevelProgress } from '../data/gamification'
+import type { LearningProgress } from '../types'
+import type { Action } from '../hooks/useLearningProgress'
+import type { DemoUser } from '../types/auth'
+
+export function ProfilePage({ progress, dispatch, user, logout }: { progress: LearningProgress; dispatch: (action: Action) => void; user: DemoUser; logout: () => void }) {
+  const [confirmReset, setConfirmReset] = useState(false)
+  const level = getLevel(progress.xp)
+  return <div><header className="page-intro"><div><span className="eyebrow">DEMO ACCOUNT</span><h1>โปรไฟล์ของฉัน</h1><p>ข้อมูลผู้ใช้และประวัติการเรียนรู้บนอุปกรณ์นี้</p></div></header>
+    <section className="profile-hero surface-card"><div className="profile-avatar-large">{user.name.slice(0, 1).toUpperCase()}</div><div className="profile-identity"><span className="demo-tag">DEMO LEARNER</span><h2>{user.name}</h2><p>{user.email}</p><span className="profile-safe"><ShieldCheck size={14}/> บัญชีทดลอง · ไม่มีการยืนยันตัวตนจริง</span></div><div className="profile-level"><span>LEVEL {level.level}</span><b>{level.title}</b><small>{progress.xp.toLocaleString()} XP</small><div className="mini-progress"><i style={{ width: `${getLevelProgress(progress.xp)}%` }}/></div></div></section>
+    <div className="profile-grid"><section className="surface-card"><div className="section-heading"><div><span className="eyebrow">LEARNING HISTORY</span><h2>สรุปเส้นทางการเรียน</h2></div><BookOpen size={19}/></div><div className="profile-stat"><span><BookOpen size={17}/> บทเรียนตัวอย่างที่สำเร็จ</span><b>{progress.completed.length} / 7</b></div><div className="profile-stat"><span><Zap size={17}/> คะแนน XP สะสม</span><b>{progress.xp.toLocaleString()} XP</b></div><div className="profile-stat"><span><Award size={17}/> ความสำเร็จที่ปลดล็อก</span><b>{progress.badges.length}</b></div><div className="profile-stat"><span><UserRound size={17}/> ทักษะที่สำรวจ</span><b>{progress.explored.length} / 7</b></div></section><section className="surface-card mastery-card"><div className="section-heading"><div><span className="eyebrow">SKILL MASTERY</span><h2>ภาพรวมทักษะ</h2></div><Award size={19}/></div><div className="mastery-chips">{skills.map(skill => <span key={skill.id} className={progress.completed.includes(skill.id) ? 'mastered' : ''} style={{ '--skill': skill.color } as React.CSSProperties}><skill.icon size={15}/>{skill.short}</span>)}</div><p>สถานะอิงจากบทเรียนตัวอย่างบนบัญชี Demo ไม่ใช่ผลประเมินสมรรถนะจริง</p></section></div>
+    <section className="surface-card reset-panel"><div><b>จัดการข้อมูล Demo</b><p>ความก้าวหน้าของบัญชีนี้บันทึกใน localStorage ของเบราว์เซอร์นี้เท่านั้น</p></div><div className="profile-actions">{confirmReset ? <div className="reset-confirm"><span>ล้างความก้าวหน้าของบัญชีนี้หรือไม่?</span><button className="text-button" onClick={() => setConfirmReset(false)}>ยกเลิก</button><button className="danger-button" onClick={() => { dispatch({ type: 'reset' }); setConfirmReset(false) }}>ยืนยันล้าง</button></div> : <button className="outline-button" onClick={() => setConfirmReset(true)}><RotateCcw size={15}/> เริ่มข้อมูลใหม่</button>}<button className="outline-button" onClick={logout}><LogOut size={15}/> ออกจากระบบ</button></div></section>
+  </div>
+}
